@@ -1,0 +1,17 @@
+services:
+  studio:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      MOVIELABS_DATA_DIR: /app/data
+    volumes:
+      - studio-data:/app/data
+
+volumes:
+  studio-data:

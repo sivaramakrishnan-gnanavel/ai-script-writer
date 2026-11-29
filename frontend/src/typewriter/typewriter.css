@@ -1,0 +1,32 @@
+.tw-page {
+  margin: 0;
+  min-height: 100svh;
+}
+.tw-stage {
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 52%,var(--acc-soft),transparent 65%),var(--bg);
+}
+.tw-tools {
+  position: absolute;
+  bottom: 5%;
+  left: 6%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--ink);
+}
+.tw-tools button,
+.tw-fallback button {
+  background: var(--card);
+  color: var(--acc-ink);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.tw-fallback {
+  padding: 12%;
+  max-width: 640px;
+}
