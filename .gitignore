@@ -50,3 +50,6 @@ Desktop.ini
 *.swp
 *.log
 .scannerwork/
+
+# Local pitch decks and demo media
+/docs/

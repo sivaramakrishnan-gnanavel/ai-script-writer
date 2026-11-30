@@ -80,10 +80,6 @@ After editing the file, restart the native server or run `docker compose up -d -
 | Make fails or is unavailable on Windows | Use the Docker or PowerShell instructions above. |
 | A live AI request asks for a key | Add a provider key and restart, or try the sample workflow. |
 
-## Submission materials
-
-[Pitch PDF](docs/AI-Script-Writer-Hackathon-Submission.pdf) · [Editable deck](docs/AI-Script-Writer-Hackathon-Submission.pptx) · [Demo video](docs/AI-Script-Writer-Hackathon-Demo.mp4)
-
 ## Data and pilot mode
 
 Docker stores workspace data in the `studio-data` volume. Native runs use `backend/data/` by default. Set `MOVIELABS_DATA_DIR` to select a different directory. For pilot sign-in, set `MOVIELABS_PILOT=1` and use `docker compose exec studio python -m backend.cli.billing invite` to create an access code. Keep the code private.
