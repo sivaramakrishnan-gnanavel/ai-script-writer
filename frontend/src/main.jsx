@@ -202,21 +202,19 @@ function Studio({ hash }) {
             setMovies(restored);
           }}
           onCreate={async (m) => {
-            try {
-              const account = await api("/billing");
-              const count = activeProjectCount(movies, account.account);
-              if (count >= account.plans[account.plan].projects) {
-                location.hash = "/plans";
-                return;
-              }
-              const all = [...movies, m];
-              await saveWorkspace(all);
-              setMovies(all);
-              navigate(m.id);
-            } catch (e) {
-              if (e.status !== 409)
-                setSync({ state: "error", error: e.message });
+            const account = await api("/billing");
+            const count = activeProjectCount(movies, account.account);
+            const limit = account.plans[account.plan].projects;
+            if (count >= limit) {
+              throw Object.assign(
+                Error(`Your current plan allows ${limit} active ${limit === 1 ? "movie" : "movies"}.`),
+                { code: "project-limit" },
+              );
             }
+            const all = [...movies, m];
+            await saveWorkspace(all);
+            setMovies(all);
+            navigate(m.id);
           }}
         />
       </>

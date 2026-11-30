@@ -9,6 +9,8 @@ export function Library({ movies, onCreate, onRestore }) {
     [creating, setCreating] = useState(false);
   const [showArchived, setShowArchived] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [createError, setCreateError] = useState(null);
   const [error, setError] = useState("");
   const visible = movies.filter(
     (m) =>
@@ -32,7 +34,10 @@ export function Library({ movies, onCreate, onRestore }) {
             {showArchived ? "View active movies" : "View archived movies"}
           </button>
         )}
-        <button className="pri" onClick={() => setCreating(true)}>
+        <button className="pri" onClick={() => {
+          setCreateError(null);
+          setCreating(true);
+        }}>
           <Plus className="ic" /> New movie
         </button>
       </div>
@@ -135,17 +140,24 @@ export function Library({ movies, onCreate, onRestore }) {
         <div className="modal">
           <form
             className="box"
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              const f = e.currentTarget.elements,
-                title = f.title.value.trim(),
-                kind = f.kind.value;
-              if (title)
-                onCreate({
+              if (submitting) return;
+              const fields = new FormData(e.currentTarget);
+              const title = fields.get("title").trim();
+              const kind = fields.get("kind");
+              setCreateError(null);
+              if (!title) {
+                setCreateError({ message: "Enter a movie title." });
+                return;
+              }
+              setSubmitting(true);
+              try {
+                await onCreate({
                   id: crypto.randomUUID(),
                   title,
                   kind,
-                  language: f.language.value,
+                  language: fields.get("language"),
                   type: typeOf(kind),
                   poster: movies.length,
                   step: 1,
@@ -158,6 +170,12 @@ export function Library({ movies, onCreate, onRestore }) {
                   versions: [],
                   reports: [],
                 });
+                setCreating(false);
+              } catch (err) {
+                setCreateError(err);
+              } finally {
+                setSubmitting(false);
+              }
             }}
           >
             <h3 style={{ fontSize: 28 }}>New movie</h3>
@@ -190,12 +208,26 @@ export function Library({ movies, onCreate, onRestore }) {
                 ))}
               </Dropdown>
             </label>
+            {createError && (
+              <p role="alert">
+                {createError.message}
+                {createError.code === "project-limit" && (
+                  <> <a href="#/plans">View plans</a></>
+                )}
+              </p>
+            )}
             <div className="row">
               <span className="sp" />
-              <button type="button" onClick={() => setCreating(false)}>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => setCreating(false)}
+              >
                 Cancel
               </button>
-              <button className="pri">Create</button>
+              <button className="pri" disabled={submitting}>
+                {submitting ? "Creating…" : "Create"}
+              </button>
             </div>
           </form>
         </div>
