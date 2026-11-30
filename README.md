@@ -1,92 +1,89 @@
 # AI Script Writer
 
-AI Script Writer is a voice-first screenplay studio. Narrate a scene, edit the transcript and screenplay, review the draft, then export a Word document. The frontend uses React and Vite. FastAPI serves the UI and API, and SQLite stores the workspace.
+Turn spoken scenes into editable screenplays. Review drafts and export them to Word.
 
-Hackathon materials: [pitch deck](docs/AI-Script-Writer-Hackathon-Examples.pptx), [submission PDF](docs/AI-Script-Writer-Hackathon-Examples.pdf), and [76-second walkthrough](docs/AI-Script-Writer-Hackathon-Demo.mp4). The video uses actual app footage with sample narration.
+## Quick start (Windows, macOS, Linux)
 
-## Quick start on Windows, macOS, or Linux
+Install [Docker](https://docs.docker.com/get-docker/) with Compose **v2.24 or later** and Git. Start Docker Desktop on Windows or macOS. On Linux, start Docker Engine and use the Compose plugin. Use Linux containers on Windows.
 
-Use Docker Desktop in Linux-container mode on Windows or macOS, or Docker Engine with Compose v2 on Linux. Use Docker Compose 2.24 or newer.
+Clone the repo and run these commands from a terminal. If you already cloned it, start in the directory containing `docker-compose.yml`.
 
 ```sh
+git clone https://github.com/sivaramakrishnan-gnanavel/ai-script-writer.git
+cd ai-script-writer
 docker compose up --build
 ```
 
-Open [http://localhost:8000](http://localhost:8000). Choose **Open writing studio** for the local workspace. The app starts without an API key and shows a setup message in the studio when the configured provider is missing its key. Manual editing, review, and Word export work with existing or manually entered content.
+**Open [http://localhost:8000](http://localhost:8000).** Leave the terminal running. The first build downloads dependencies and can take a few minutes. **The sample works without an API key or a `.env` file.**
 
-Docker keeps projects in the `studio-data` volume. Use `docker compose down` to stop the app. Keep the volume when restarting or upgrading. The host port binds to loopback for local development.
+Choose **Open writing studio**, then **Explore workflow** on a completed sample. Browse narration, screenplay, review, and reports.
 
-## Add your own AI key
+To stop, press **Ctrl+C**, then run `docker compose down` from the same directory.
 
-Copy `backend/.env.example` to `backend/.env` using your file explorer or one of these commands.
+> For automated runners: from the repository root, run `docker compose up -d --build`. Poll `http://127.0.0.1:8000/` until it responds with HTTP 200 and the app HTML. Use `docker compose logs --tail=100 studio` if startup fails and `docker compose down` at teardown. The sample needs no credentials or interactive setup.
 
-**macOS or Linux**
+## Run without Docker
+
+Install **Python 3.11**, **Node.js 22** (includes npm), and Git. Run these commands from the repository root.
+
+### macOS, Linux, or Windows with WSL
+
+Use a shell with GNU Make. In WSL, install the prerequisites inside WSL and run the commands there.
 
 ```sh
+make setup PYTHON=python3.11
+make serve
+```
+
+Open [http://localhost:8002](http://localhost:8002). Press **Ctrl+C** to stop.
+
+For live frontend reload, use `make dev` or `make run` after setup and open [http://127.0.0.1:5181](http://127.0.0.1:5181). The API runs on port `8002`.
+
+### Windows PowerShell
+
+Use these commands with standard Windows Python and Node.js installations.
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -m backend.server
+```
+
+Open [http://localhost:8000](http://localhost:8000). Press **Ctrl+C** to stop.
+
+## Enable live AI (optional)
+
+Create `backend/.env` from [`backend/.env.example`](backend/.env.example) only if you want live AI. Keep API keys private. If the file already exists, edit it in place.
+
+```sh
+# macOS, Linux, or WSL
 cp backend/.env.example backend/.env
 ```
 
-**Windows PowerShell**
-
 ```powershell
+# Windows PowerShell
 Copy-Item backend/.env.example backend/.env
 ```
 
-For Gemini writing assistance and image/audio uploads, set `AI_PROVIDER=google` and add your own `GEMINI_API_KEY`. The default model is `gemini-3.1-flash-lite`. Set `GEMINI_MODEL` if your account uses a different model.
+The default provider is Gemini (`AI_PROVIDER=google`). Set `GEMINI_API_KEY` for writing and uploaded image/audio transcription. Set `OPENAI_API_KEY` to enable OpenAI fallback for writing when Gemini has no key, is rate-limited, or is busy. To use OpenAI directly for writing, set `AI_PROVIDER=openai`. Uploaded audio and image transcription use a separate path and may require local FFmpeg, Whisper, or Tesseract depending on configuration.
 
-For OpenAI writing assistance, set `AI_PROVIDER=openai` and add your own `OPENAI_API_KEY`. The default is `gpt-4.1-mini`. This mode uses local tools for source transcription unless compatible vision OCR is enabled with `AI_VISION=true`. Local OCR requires Tesseract and the language pack for the selected language. Local audio transcription requires `faster-whisper` and its model. The standard Docker image includes FFmpeg for measuring recording duration. For uploaded image and audio transcription out of the box, choose Gemini.
+After editing the file, restart the native server or run `docker compose up -d --force-recreate`. Browser dictation needs microphone permission and a browser that supports speech recognition. You can also type or paste text.
 
-With Gemini selected, writing requests use OpenAI when its key is configured and Gemini has no key, hits its quota, or reports that the model is busy. The studio's own plan allowances apply before any provider call. Keep keys in the backend environment file. It is excluded from Git and the Docker build context.
+## Startup troubleshooting
 
-After changing `backend/.env`, recreate the service:
+| Symptom | What to do |
+|---|---|
+| Docker cannot connect to its daemon | Start Docker, then rerun `docker compose up --build`. |
+| Port 8000 is occupied | Stop the process using it, or change the host-side port in `docker-compose.yml` and open that port. |
+| Make fails or is unavailable on Windows | Use the Docker or PowerShell instructions above. |
+| A live AI request asks for a key | Add a provider key and restart, or try the sample workflow. |
 
-```sh
-docker compose up -d --force-recreate
-```
+## Submission materials
 
-Provider requests send the relevant content to the configured service and can incur usage charges. Live microphone dictation uses the browser speech service and requires browser support and microphone permission. You can also enter or paste narration in the transcript to try the workflow locally.
+[Pitch PDF](docs/AI-Script-Writer-Hackathon-Submission.pdf) · [Editable deck](docs/AI-Script-Writer-Hackathon-Submission.pptx) · [Demo video](docs/AI-Script-Writer-Hackathon-Demo.mp4)
 
-## Try the core workflow
+## Data and pilot mode
 
-1. Select **Explore workflow** on either completed sample to browse read-only narration, scripts, review comments, and reports. Choose **New movie** to make your own project.
-2. Skip the optional upload, then narrate a scene or enter its transcript manually.
-3. Complete narration and open the screenplay editor. Revise an action line or dialogue.
-4. Review the draft, add a comment if needed, and generate a version.
-5. In Reports, export the screenplay to Word.
-
-## Native development
-
-Install Python 3.11+, Node.js 22, and FFmpeg for audio uploads. Use two terminals.
-
-**Backend**
-
-```sh
-python -m venv .venv
-```
-
-Activate the environment with `source .venv/bin/activate` on macOS/Linux or `.\.venv\Scripts\Activate.ps1` in Windows PowerShell. Then run:
-
-```sh
-python -m pip install -r backend/requirements.txt
-python -m backend.server
-```
-
-**Frontend**
-
-```sh
-cd frontend
-npm ci
-npm run dev -- --host 127.0.0.1 --port 5181
-```
-
-Open [http://127.0.0.1:5181](http://127.0.0.1:5181). The Vite proxy defaults to backend port 8000. Set `MOVIELABS_API_PORT` in the frontend terminal if you change the backend port.
-
-On macOS/Linux with Make, `make setup` and `make dev` start both services. The Makefile defaults to backend port 8002 and frontend port 5181.
-
-## Local data and pilot access
-
-Native runs store data in `backend/data/`. Set `MOVIELABS_DATA_DIR` to move it. Stop the backend before copying the data directory for backup.
-
-The default setup is a local workspace. The separate pilot sign-in requires `MOVIELABS_PILOT=1` and an access code. Generate a code with `docker compose exec studio python -m backend.cli.billing invite`, or run `python -m backend.cli.billing invite` in the native environment. Treat the returned code as a password.
-
-Open [API docs](http://localhost:8000/docs) for the API, or [health status](http://localhost:8000/api/health) to check provider configuration without calling an AI model.
+Docker stores workspace data in the `studio-data` volume. Native runs use `backend/data/` by default. Set `MOVIELABS_DATA_DIR` to select a different directory. For pilot sign-in, set `MOVIELABS_PILOT=1` and use `docker compose exec studio python -m backend.cli.billing invite` to create an access code. Keep the code private.
