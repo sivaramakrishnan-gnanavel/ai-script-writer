@@ -1,3 +1,4 @@
+import { newId } from "../studio/id";
 import { API_BASE } from "../studio/api";
 import { useEffect, useRef, useState } from "react";
 import { CloudUpload, FileAudio, Image as Photo, Trash2 } from "lucide-react";
@@ -144,7 +145,7 @@ export function Upload({ movie, save }) {
           );
           continue;
         }
-        const id = crypto.randomUUID();
+        const id = newId();
         try {
           await sourceFile("put", id, file);
         } catch {
@@ -212,7 +213,7 @@ export function Upload({ movie, save }) {
       const response = await fetch(handwritingExample.url);
       if (!response.ok) throw Error("Example image unavailable.");
       const blob = await response.blob(),
-        id = crypto.randomUUID();
+        id = newId();
       await sourceFile("put", id, blob);
       update((rows) => [
         ...rows,

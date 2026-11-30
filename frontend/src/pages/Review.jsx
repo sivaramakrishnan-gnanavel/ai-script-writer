@@ -1,3 +1,4 @@
+import { newId } from "../studio/id";
 import { useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import {
@@ -65,7 +66,7 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
   function add() {
     if (!comment.trim() && replacement === null) return;
     all.push({
-      id: crypto.randomUUID(),
+      id: newId(),
       fmt,
       i: selection.i,
       quote: selection.quote,

@@ -1,3 +1,4 @@
+import { newId } from "./id";
 export const API_BASE = import.meta.env?.VITE_API_URL || "/api";
 // All model credentials and durable storage live behind the same-origin API.
 export async function api(path, options = {}) {
@@ -46,7 +47,7 @@ function journalPrefix() {
 }
 function ownJournal() {
   journalId ||=
-    sessionStorage.getItem("movie-labs.tab-id") || crypto.randomUUID();
+    sessionStorage.getItem("movie-labs.tab-id") || newId();
   sessionStorage.setItem("movie-labs.tab-id", journalId);
   return journalPrefix() + journalId;
 }

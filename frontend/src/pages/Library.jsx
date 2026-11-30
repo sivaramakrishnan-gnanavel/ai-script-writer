@@ -1,3 +1,4 @@
+import { newId } from "../studio/id";
 import { Dropdown } from "../components/Dropdown";
 import { useState } from "react";
 import { ArrowRight, Plus } from "lucide-react";
@@ -154,7 +155,7 @@ export function Library({ movies, onCreate, onRestore }) {
               setSubmitting(true);
               try {
                 await onCreate({
-                  id: crypto.randomUUID(),
+                  id: newId(),
                   title,
                   kind,
                   language: fields.get("language"),
