@@ -6,10 +6,11 @@ import { Narration } from "./pages/Narration";
 import { Writer } from "./pages/Writer";
 import { Review, generateVersion } from "./pages/Review";
 import { Reports } from "./pages/Reports";
-import { navigate } from "./components/Navigation";
+import { Navigation, navigate } from "./components/Navigation";
 import {
   fmts,
   loadProjects,
+  withCompletedSamples,
   persist,
   activeProjectCount,
 } from "./studio/model";
@@ -106,7 +107,7 @@ function Studio({ hash }) {
     api("/health", { signal: health.signal })
       .then((result) => setAISetupMessage(result.aiSetupMessage ?? ""))
       .catch(() => {});
-    initializeWorkspace(loadProjects())
+    initializeWorkspace(loadProjects(), withCompletedSamples)
       .then((data) => {
         setMovies(data);
         setLoaded(true);
@@ -223,6 +224,19 @@ function Studio({ hash }) {
   movie.type ??= "film";
   movie.comments ??= [];
   const fmt = fmts(movie).includes(format) ? format : fmts(movie)[0];
+  if (movie.sample && stage === "upload") {
+    return (
+      <>
+        <Navigation movie={movie} index={-1} nextLabel="View narration" onNext={() => navigate(movie.id, "narration")} />
+        <main className="upload-page">
+          <section className="upload-card">
+            <h1>Source material</h1>
+            <p>This completed example starts with spoken narration. No photos or recordings were uploaded.</p>
+          </section>
+        </main>
+      </>
+    );
+  }
   const Page = needsNarration
     ? Narration
     : { upload: Upload, writer: Writer, review: Review, reports: Reports }[
@@ -231,7 +245,7 @@ function Studio({ hash }) {
   return (
     <>
       {notice}
-      {aiNotice}
+      {movie.sample ? <p className="ai-setup-notice">Completed sample · Read-only. Browse the stages or export the finished draft.</p> : aiNotice}
       <Page
         key={movie.id}
         movie={movie}

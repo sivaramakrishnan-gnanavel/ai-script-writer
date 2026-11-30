@@ -60,11 +60,12 @@ def llm(prompt, image=None):
     provider = os.getenv("AI_PROVIDER", "google")
     openai_key = os.getenv("OPENAI_API_KEY", "").strip()
     if provider == "google":
-        try:
-            return gemini.generate(SYSTEM, prompt)
-        except HTTPException as exc:
-            if exc.status_code != 429 or not openai_key:
-                raise
+        if gemini.api_key() or not openai_key:
+            try:
+                return gemini.generate(SYSTEM, prompt)
+            except HTTPException as exc:
+                if exc.status_code not in (429, 503) or not openai_key:
+                    raise
         provider = "openai"
 
     return compatible_json(provider, prompt, image, openai_key)

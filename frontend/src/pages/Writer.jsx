@@ -42,7 +42,7 @@ export function Writer({ movie: m, save, fmt, setFmt, preview = false }) {
   }, [m, fmt]);
   useLayoutEffect(
     () =>
-      preview ? undefined : bindEditor({
+      preview || m.sample ? undefined : bindEditor({
         m,
         fmt,
         save,
@@ -66,8 +66,9 @@ export function Writer({ movie: m, save, fmt, setFmt, preview = false }) {
       <Navigation
         movie={m}
         index={1}
-        nextLabel="Send to review"
+        nextLabel={m.sample ? "View review" : "Send to review"}
         onNext={() => {
+          if (m.sample) return navigate(m.id, "review");
           m.done.i = 1;
           m.step = Math.max(3, m.step);
           save();
@@ -97,7 +98,7 @@ export function Writer({ movie: m, save, fmt, setFmt, preview = false }) {
         </div>
         <div
           className={
-            "wgrid writer-grid " + (chat ? "chat-visible" : "chat-hidden")
+            "wgrid writer-grid " + (chat && !m.sample ? "chat-visible" : "chat-hidden")
           }
         >
           <div className="panel wdoc">
@@ -133,7 +134,7 @@ export function Writer({ movie: m, save, fmt, setFmt, preview = false }) {
                       clear ✕
                     </button>
                   )}
-                  {bucket.map((v, i) => (
+                  {!m.sample && bucket.map((v, i) => (
                     <span key={i}>
                       <button className="pill" data-use={i}>
                         ＋ {v.t.slice(0, 32)}
@@ -151,18 +152,18 @@ export function Writer({ movie: m, save, fmt, setFmt, preview = false }) {
                 </div>
               )}
             </div>
-            <EditorToolbar onChat={() => showChat(!chat)} />
+            {!m.sample && <EditorToolbar onChat={() => showChat(!chat)} />}
             <div className="canvas" id="canvas">
               <div
                 className={"paper " + (m.type === "film" ? "mono" : "")}
                 id="paper"
-                contentEditable
+                contentEditable={!m.sample}
                 suppressContentEditableWarning
                 spellCheck={false}
                 ref={paper}
               />
             </div>
-            <div className="status">
+            {!m.sample && <div className="status">
               <span id="wc" />
               <span className="sp" />
               Zoom{" "}
@@ -172,9 +173,9 @@ export function Writer({ movie: m, save, fmt, setFmt, preview = false }) {
                 ))}
               </Dropdown>
               %
-            </div>
+            </div>}
           </div>
-          {chat && (
+          {chat && !m.sample && (
             <WritingChat
               movie={m}
               context={context}

@@ -95,7 +95,7 @@ def save(payload: Workspace):
         )
         counted = {m["id"] for m in payload.movies if not m.get("archived")}
         if billing.member.get() == "local":
-            counted -= {"m1", "m2", "m3"}
+            counted -= {"m1", "m2", "m3", "sample-last-platform", "sample-morning-filter"}
         if counted - existing and len(counted) > billing.PLANS[plan]["projects"]:
             raise HTTPException(403, "Project limit reached. Open Plans & usage.")
         revision += 1

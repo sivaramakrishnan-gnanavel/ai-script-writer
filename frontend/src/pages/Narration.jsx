@@ -93,7 +93,7 @@ export function Narration({ movie: m, save, preview = false }) {
     }
   }
   useEffect(() => {
-    if (preview) return;
+    if (preview || m.sample) return;
     const key = (e) => {
       if (
         e.code === "Space" &&
@@ -107,8 +107,9 @@ export function Narration({ movie: m, save, preview = false }) {
     };
     document.addEventListener("keydown", key);
     return () => document.removeEventListener("keydown", key);
-  }, [recording, preview]);
+  }, [recording, preview, m.sample]);
   function advance() {
+    if (m.sample) return navigate(m.id, "writer");
     if (!texts.some((t) => t.trim())) return;
     m.done.n = 1;
     m.step = Math.max(m.step, 2);
@@ -132,7 +133,7 @@ export function Narration({ movie: m, save, preview = false }) {
             </h2>
             <p>{HINT[m.type]}</p>
           </div>
-          <div className="row">
+          {!m.sample && <div className="row">
             <span className="muted small">
               {recording
                 ? "Listening… tap to pause"
@@ -147,7 +148,7 @@ export function Narration({ movie: m, save, preview = false }) {
             >
               {recording ? <Pause /> : <Mic />}
             </button>
-          </div>
+          </div>}
         </div>
         <div className="stage">
           <div className="panel col transcript-panel">
@@ -166,7 +167,8 @@ export function Narration({ movie: m, save, preview = false }) {
             <div
               ref={raw}
               className="rawbox"
-              contentEditable="plaintext-only"
+              contentEditable={m.sample ? false : "plaintext-only"}
+              aria-readonly={m.sample || undefined}
               role="textbox"
               aria-label="Live transcript"
               spellCheck={false}
@@ -191,7 +193,7 @@ export function Narration({ movie: m, save, preview = false }) {
                 disabled={!texts.length}
                 onClick={advance}
               >
-                Mark narration complete <ArrowRight className="ic" />
+                {m.sample ? "View screenplay" : "Mark narration complete"} <ArrowRight className="ic" />
               </button>
             </div>
           </div>

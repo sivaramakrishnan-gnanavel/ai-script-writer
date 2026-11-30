@@ -1,0 +1,14 @@
+name: Keyless Docker smoke test
+on: [push, pull_request]
+jobs:
+  start:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - name: Verify the app is served without an environment file
+        run: |
+          curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/ -o /tmp/home.html
+          grep -q 'type="module"' /tmp/home.html
+      - if: always()
+        run: docker compose logs && docker compose down -v

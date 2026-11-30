@@ -43,7 +43,7 @@ function Framing({ portrait, embedded, frontView, avatarX }: { portrait: boolean
   useEffect(() => {
     const zoom = frontView ? Math.min(size.width / 7, size.height / 4, 140) : embedded ? Math.min(size.width / 10, size.height / 5.6, 100) : Math.min(size.width / (portrait ? 8 : 13), size.height / 7.6, 105);
     const targetX = frontView ? avatarX : embedded ? placement[0] - 2.52 + size.width / (2 * zoom) : portrait ? -1.85 : -1.6;
-    camera.position.set(targetX, frontView ? 0.65 : 4.9, 12);
+    camera.position.set(targetX, frontView ? 3.64 : 4.9, 12);
     camera.lookAt(targetX, 0.65, 0);
     camera.zoom = zoom;
     camera.updateProjectionMatrix();

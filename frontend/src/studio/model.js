@@ -1,6 +1,7 @@
 import { saveWorkspace, requestAI, currentAccount } from "./api";
+import { sampleProjects } from "./sampleProjects";
 export const KEY = "scriptwriter.v2";
-const SEED = [
+const LEGACY_SEED = [
   {
     id: "m1",
     title: "The Last Platform",
@@ -82,7 +83,25 @@ const SEED = [
 ];
 
 export function studioPreviewProject() {
-  return { ...structuredClone(SEED[0]), comments: [], language: "English" };
+  const { sample: _sample, ...preview } = sampleProjects(toHTML)[0];
+  return preview;
+}
+
+export function withCompletedSamples(movies) {
+  const retained = movies.filter((movie) => {
+    const legacy = LEGACY_SEED.find((seed) => seed.id === movie.id);
+    if (!legacy || movie.title !== legacy.title || movie.kind !== legacy.kind ||
+        movie.archived || movie.step !== legacy.step ||
+        JSON.stringify(movie.done) !== JSON.stringify(legacy.done) ||
+        JSON.stringify(movie.locations ?? {}) !== JSON.stringify(legacy.locations ?? {}) ||
+        JSON.stringify(movie.turns) !== JSON.stringify(legacy.turns)) return true;
+    return ["docs", "drafts", "notes", "versions", "reports", "comments", "chat", "sources", "bucket"]
+      .some((field) => Object.keys(movie[field] ?? {}).length > 0);
+  });
+  const missing = sampleProjects(toHTML).filter(
+    (sample) => !retained.some((movie) => movie.id === sample.id),
+  );
+  return missing.length || retained.length !== movies.length ? [...missing, ...retained] : movies;
 }
 
 export function loadProjects() {
@@ -90,7 +109,7 @@ export function loadProjects() {
     const stored = JSON.parse(localStorage.getItem(KEY));
     if (Array.isArray(stored?.movies)) return stored.movies;
   } catch {}
-  return structuredClone(SEED);
+  return [];
 }
 export function persist(movies) {
   try {
@@ -471,6 +490,6 @@ export function activeProjectCount(movies, account) {
   return movies.filter(
     (project) =>
       !project.archived &&
-      (account !== "local" || !["m1", "m2", "m3"].includes(project.id)),
+      (account !== "local" || !["m1", "m2", "m3", "sample-last-platform", "sample-morning-filter"].includes(project.id)),
   ).length;
 }

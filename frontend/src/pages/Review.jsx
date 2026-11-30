@@ -91,8 +91,9 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
       <Navigation
         movie={m}
         index={2}
-        nextLabel="Generate version"
+        nextLabel={m.sample ? "View finished reports" : "Generate version"}
         onNext={() => {
+          if (m.sample) return navigate(m.id, "reports");
           if (
             open &&
             !confirm(open + " comment(s) still open. Generate anyway?")
@@ -130,7 +131,7 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
               <div
                 className={"paper review " + (m.type === "film" ? "mono" : "")}
                 id="doc"
-                onMouseUp={selectPassage}
+                onMouseUp={m.sample ? undefined : selectPassage}
               >
                 {blocks.map((b, i) => {
                   const comments = all.filter(
@@ -148,7 +149,7 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
                         <div
                           dangerouslySetInnerHTML={{ __html: b.outerHTML }}
                         />
-                        {changed && (
+                        {changed && !m.sample && (
                           <button
                             className="revbtn"
                             onClick={() => {
@@ -168,7 +169,7 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
                           className={"cm " + (c.status === "open" ? "" : "res")}
                         >
                           <div className="row small">
-                            <b>You</b>
+                            <b>{m.sample ? "Sample reviewer" : "You"}</b>
                             <span className="muted">{time(c.at)}</span>
                             <span className="sp" />
                             <span className="badge">{c.status}</span>
@@ -183,7 +184,7 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
                               </>
                             )}
                           </div>
-                          <div className="row">
+                          {!m.sample && <div className="row">
                             {c.sugg != null && c.status === "open" && (
                               <button onClick={() => apply(c)}>
                                 Apply suggestion
@@ -207,7 +208,7 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
                             >
                               Delete
                             </button>
-                          </div>
+                          </div>}
                         </div>
                       ))}
                     </Fragment>
@@ -272,7 +273,7 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
                 <div className="ver" key={i}>
                   <b>v{i + 1}</b>
                   <span className="muted small sp">{time(v.at)}</span>
-                  <button
+                  {!m.sample && <button
                     className="small"
                     onClick={() => {
                       m.docs = { ...v.docs };
@@ -280,7 +281,7 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
                     }}
                   >
                     Revert all
-                  </button>
+                  </button>}
                 </div>
               ))}
               {!m.versions.length && (

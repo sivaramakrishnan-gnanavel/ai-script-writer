@@ -17,8 +17,8 @@ def health():
         db.execute(text("SELECT 1"))
     provider = os.getenv("AI_PROVIDER", "google")
     if provider == "google":
-        configured = bool(gemini.api_key())
-        missing = "Gemini API key not added. Set GEMINI_API_KEY in backend/.env and restart the app."
+        configured = bool(gemini.api_key() or os.getenv("OPENAI_API_KEY", "").strip())
+        missing = "Set GEMINI_API_KEY or OPENAI_API_KEY in backend/.env and restart the app."
     elif provider == "openai":
         configured = bool(os.getenv("OPENAI_API_KEY", "").strip())
         missing = "OpenAI API key not added. Set OPENAI_API_KEY in backend/.env and restart the app."

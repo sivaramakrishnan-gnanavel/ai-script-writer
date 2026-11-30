@@ -48,7 +48,7 @@ export function Library({ movies, onCreate, onRestore }) {
         {visible.map((m) => {
           const index = Math.max(0, Math.min(stages.length - 1, m.step - 1));
           const hasNarration = m.turns.some((turn) => turn.text.trim());
-          const destination = hasNarration ? stages[index][0] : "upload";
+          const destination = m.sample ? "narration" : hasNarration ? stages[index][0] : "upload";
           const open = () => navigate(m.id, destination);
           return (
             <div
@@ -67,7 +67,7 @@ export function Library({ movies, onCreate, onRestore }) {
                 <div className="project-status">
                   <span className="badge">
                     {
-                      hasNarration
+                      m.sample ? "Completed sample" : hasNarration
                         ? ["Narration", "Ideation & Writer", "Review", "Share"][index]
                         : "Upload"
                     }
@@ -83,11 +83,11 @@ export function Library({ movies, onCreate, onRestore }) {
                         key={name}
                         className={
                           "progress-item " +
-                          (hasNarration && i < index ? "complete " : "") +
-                          (hasNarration && i === index ? "current" : "")
+                          (m.sample || (hasNarration && i < index) ? "complete " : "") +
+                          (!m.sample && hasNarration && i === index ? "current" : "")
                         }
                       >
-                        <em>{hasNarration && i < index ? "✓" : i + 1}</em>
+                        <em>{m.sample || (hasNarration && i < index) ? "✓" : i + 1}</em>
                         <small>{name}</small>
                       </span>
                     ),
@@ -96,7 +96,7 @@ export function Library({ movies, onCreate, onRestore }) {
                 {!m.archived && (
                   <button className="project-action">
                     {
-                      !hasNarration ? "Open upload" : [
+                      m.sample ? "Explore workflow" : !hasNarration ? "Open upload" : [
                         "Continue narration",
                         "Open writing workspace",
                         "Review draft",

@@ -2,7 +2,7 @@
 
 AI Script Writer is a voice-first screenplay studio. Narrate a scene, edit the transcript and screenplay, review the draft, then export a Word document. The frontend uses React and Vite. FastAPI serves the UI and API, and SQLite stores the workspace.
 
-The hackathon deck is in [docs](docs/).
+Hackathon materials: [pitch deck](docs/AI-Script-Writer-Hackathon-Examples.pptx), [submission PDF](docs/AI-Script-Writer-Hackathon-Examples.pdf), and [76-second walkthrough](docs/AI-Script-Writer-Hackathon-Demo.mp4). The video uses actual app footage with sample narration.
 
 ## Quick start on Windows, macOS, or Linux
 
@@ -36,7 +36,7 @@ For Gemini writing assistance and image/audio uploads, set `AI_PROVIDER=google` 
 
 For OpenAI writing assistance, set `AI_PROVIDER=openai` and add your own `OPENAI_API_KEY`. The default is `gpt-4.1-mini`. This mode uses local tools for source transcription unless compatible vision OCR is enabled with `AI_VISION=true`. Local OCR requires Tesseract and the language pack for the selected language. Local audio transcription requires `faster-whisper` and its model. The standard Docker image includes FFmpeg for measuring recording duration. For uploaded image and audio transcription out of the box, choose Gemini.
 
-With Gemini selected and both keys set, writing requests fall back to OpenAI if Gemini returns a quota error. The studio's own plan allowances apply before any provider call. Keep keys in the backend environment file. It is excluded from Git and the Docker build context.
+With Gemini selected, writing requests use OpenAI when its key is configured and Gemini has no key, hits its quota, or reports that the model is busy. The studio's own plan allowances apply before any provider call. Keep keys in the backend environment file. It is excluded from Git and the Docker build context.
 
 After changing `backend/.env`, recreate the service:
 
@@ -48,7 +48,7 @@ Provider requests send the relevant content to the configured service and can in
 
 ## Try the core workflow
 
-1. Open the writing studio and create a movie or select a sample.
+1. Select **Explore workflow** on either completed sample to browse read-only narration, scripts, review comments, and reports. Choose **New movie** to make your own project.
 2. Skip the optional upload, then narrate a scene or enter its transcript manually.
 3. Complete narration and open the screenplay editor. Revise an action line or dialogue.
 4. Review the draft, add a comment if needed, and generate a version.

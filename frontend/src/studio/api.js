@@ -166,7 +166,7 @@ async function readWorkspace() {
   if (data.movies !== null) data.movies = normalizeMovies(data.movies);
   return data;
 }
-export async function initializeWorkspace(localMovies) {
+export async function initializeWorkspace(localMovies, prepareLocalMovies = (movies) => movies) {
   const data = await readWorkspace();
   currentAccount = data.account;
   revision = data.revision;
@@ -206,12 +206,10 @@ export async function initializeWorkspace(localMovies) {
     );
     return movies;
   }
-  if (data.movies === null) {
-    const movies = normalizeMovies(localMovies);
-    await saveWorkspace(movies);
-    return movies;
-  }
-  return data.movies;
+  const movies = data.movies === null ? normalizeMovies(localMovies) : data.movies;
+  const prepared = data.account === "local" ? prepareLocalMovies(movies) : movies;
+  if (data.movies === null || prepared !== movies) await saveWorkspace(prepared);
+  return prepared;
 }
 export function saveWorkspace(movies) {
   pending = JSON.stringify(movies);

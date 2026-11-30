@@ -64,7 +64,7 @@ export function Reports({ movie: m, save }) {
   }
   async function download(r) {
     try {
-      await save();
+      if (!m.sample) await save();
       await flushWorkspace();
       const response = await fetch(
         API_BASE +
@@ -226,7 +226,7 @@ export function Reports({ movie: m, save }) {
               to share.
             </p>
           </div>
-          <div className="row">
+          {!m.sample && <div className="row">
             <Dropdown
               aria-label="Translation language"
               value={lang}
@@ -239,7 +239,7 @@ export function Reports({ movie: m, save }) {
             <button disabled={busy || !current.length} onClick={add}>
               {busy ? "Translating…" : "+ Add language"}
             </button>
-          </div>
+          </div>}
         </div>
         {error && <p role="alert">{error}</p>}
         <div className="scroll">
