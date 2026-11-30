@@ -27,7 +27,7 @@ import {
 import { Pricing, Checkout } from "./pages/Pricing";
 import { Landing, SignIn } from "./pages/PublicSite";
 import "./site.css";
-function WorkspaceConflict({ onResolve, message }) {
+function WorkspaceConflict({ onResolve }) {
   const [copies, setCopies] = useState(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,13 +54,8 @@ function WorkspaceConflict({ onResolve, message }) {
     }
   }
   return (
-    <main className="wrap">
-      <h2>Review conflicting edits</h2>
-      <p role="alert">
-        The server workspace changed while you were editing. Your edits are
-        available in this tab.
-      </p>
-      {message && <p>{message}</p>}
+    <details className="sync-error workspace-recovery">
+      <summary>Unsaved edits in this browser · Review copies</summary>
       {error && <p role="alert">{error}</p>}
       {!copies ? (
         <button disabled={busy} onClick={review}>
@@ -89,7 +84,7 @@ function WorkspaceConflict({ onResolve, message }) {
           </button>
         </>
       )}
-    </main>
+    </details>
   );
 }
 function Studio({ hash }) {
@@ -160,10 +155,10 @@ function Studio({ hash }) {
         )}
       </main>
     );
-  if (sync.state === "conflict")
-    return <WorkspaceConflict onResolve={setMovies} message={sync.error} />;
   const notice =
-    sync.state === "error" ? (
+    sync.state === "conflict" ? (
+      <WorkspaceConflict onResolve={setMovies} />
+    ) : sync.state === "error" ? (
       <div className="sync-error" role="alert">
         Not saved to server: {sync.error}{" "}
         <button

@@ -2537,6 +2537,19 @@ button.pri:hover {
   color: #583516;
   box-shadow: 0 4px 20px #0002;
 }
+.workspace-recovery {
+  right: auto;
+  max-width: min(680px, calc(100vw - 24px));
+  max-height: 45vh;
+  overflow: auto;
+}
+.workspace-recovery summary {
+  cursor: pointer;
+}
+.workspace-recovery pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .plan-page {
   padding-block: 3rem;
 }
