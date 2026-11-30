@@ -90,8 +90,8 @@
   background: #eceefe;
 }
 .public-site :is(a, button, input):focus-visible {
-  outline: 2px solid var(--site-accent);
-  outline-offset: 4px;
+  outline: 1px solid #777780;
+  outline-offset: 2px;
 }
 .site-hero {
   display: grid;
@@ -358,10 +358,6 @@
   border-color: #555a56;
   min-height: 45px;
 }
-.site-form input:focus {
-  border-color: var(--site-accent);
-  box-shadow: none;
-}
 .site-order {
   display: flex;
   justify-content: space-between;
@@ -485,7 +481,6 @@
 }
 .cinema .site-button:not(.site-button-outline) { box-shadow:0 5px 15px rgba(68,80,232,.16); }
 .cinema .site-form input { border-color:var(--line); }
-.cinema .site-form input:focus { border-color:var(--acc); }
 .cinema-title { color:var(--ink); }
 .cinema-title i { color:var(--acc); }
 .cinema-card { border-color:var(--line); }

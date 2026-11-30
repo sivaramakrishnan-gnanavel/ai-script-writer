@@ -25,7 +25,8 @@ LANGUAGES = {
 
 
 def convert(body, mime, language):
-    if os.getenv("AI_PROVIDER", "google") == "google":
+    provider = os.getenv("AI_TRANSCRIPTION_PROVIDER") or os.getenv("AI_PROVIDER", "openai")
+    if provider == "google":
         prompt = (
             f"Transcribe this source in its original language. Expected language: {language}. "
             'Preserve paragraphs and names, mark unclear words [unclear], and return {"text":"..."}.'

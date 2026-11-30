@@ -73,7 +73,7 @@ def generate(system, prompt, media=None):
         return result
     except HTTPError as exc:
         exc.close()
-        if exc.code == 503:
+        if exc.code in (500, 502, 503):
             raise HTTPException(
                 503, "Google's writing model is temporarily busy. Please retry shortly."
             ) from exc

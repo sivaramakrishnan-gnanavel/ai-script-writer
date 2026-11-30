@@ -275,10 +275,17 @@ export function bindEditor({
             return;
           }
           kill();
-          void suggest(r, a, txt, () => callAI(a, txt, {
-            narration: m.turns,
-            draft: paper.textContent,
-          }), apply);
+          void suggest(
+            r,
+            a,
+            txt,
+            () =>
+              callAI(a, txt, {
+                narration: m.turns,
+                draft: paper.textContent,
+              }),
+            apply,
+          );
         }),
     );
   };
@@ -324,14 +331,24 @@ export function bindEditor({
     } catch (error) {
       if (!d.isConnected) return;
       results.setAttribute("aria-busy", "false");
-      results.innerHTML = '<p class="site-error" role="alert"></p>';
-      results.firstElementChild.textContent = error.message;
+      results.innerHTML = `<div class="editor-request-error"><p role="alert"></p>
+        <button type="button" class="ghost retry-action" title="Retry suggestions" aria-label="Retry suggestions">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/></svg>
+        </button></div>`;
+      $("p", results).textContent = error.message;
+      $("button", results).onclick = () =>
+        void suggest(r, a, orig, loadOptions, apply);
       return;
     }
     if (!d.isConnected) return;
     results.setAttribute("aria-busy", "false");
     results.innerHTML = opts?.length
-      ? opts.map((o, k) => `<div class="opt" data-o="${k}">${o === "__del__" ? "⌫ Delete this line" : esc(o)}<div class="row" style="margin-top:6px"><span class="badge">Click to apply</span><span class="sp"></span>${o === "__del__" ? "" : `<button class="ghost small" data-b="${k}">+ Bucket</button>`}</div></div>`).join("")
+      ? opts
+          .map(
+            (o, k) =>
+              `<div class="opt" data-o="${k}">${o === "__del__" ? "⌫ Delete this line" : esc(o)}<div class="row" style="margin-top:6px"><span class="badge">Click to apply</span><span class="sp"></span>${o === "__del__" ? "" : `<button class="ghost small" data-b="${k}">+ Bucket</button>`}</div></div>`,
+          )
+          .join("")
       : '<p class="muted small" role="status">No suggestions returned.</p>';
     d.querySelectorAll("[data-b]").forEach(
       (b) =>

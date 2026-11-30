@@ -67,7 +67,7 @@ cp backend/.env.example backend/.env
 Copy-Item backend/.env.example backend/.env
 ```
 
-The default provider is Gemini (`AI_PROVIDER=google`). Set `GEMINI_API_KEY` for writing and uploaded image/audio transcription. Set `OPENAI_API_KEY` to enable OpenAI fallback for writing when Gemini has no key, is rate-limited, or is busy. To use OpenAI directly for writing, set `AI_PROVIDER=openai`. Uploaded audio and image transcription use a separate path and may require local FFmpeg, Whisper, or Tesseract depending on configuration.
+The default writing provider is OpenAI GPT-6 Luna (`AI_PROVIDER=openai`). Set `OPENAI_API_KEY` for primary writing and `GEMINI_API_KEY` for fallback. Gemini handles writing if the OpenAI key is missing or OpenAI returns a rate-limit or provider error. In the local workspace, an OpenAI key allows writing and translation beyond the studio trial limits. Provider quotas and charges still apply, and pilot accounts use their studio plan allowances. Set `AI_TRANSCRIPTION_PROVIDER=google` to use Gemini for uploaded images and audio.
 
 After editing the file, restart the native server or run `docker compose up -d --force-recreate`. Browser dictation needs microphone permission and a browser that supports speech recognition. You can also type or paste text.
 

@@ -41,11 +41,21 @@ def summary():
 
 @contextmanager
 def charge(action, metric, units, project=None, complete=None):
+    local_writing_with_own_key = (
+        member.get() == "local"
+        and os.getenv("MOVIELABS_PILOT") != "1"
+        and metric in ("edits", "pages")
+        and os.getenv("AI_PROVIDER", "openai") in ("google", "openai")
+        and bool(os.getenv("OPENAI_API_KEY", "").strip())
+    )
     with ledger(write=True) as repo:
         repo.expire_reservations(member.get(), time.time() - 900)
         plan, start, _ = subscription(repo)
         used = repo.usage_counts(member.get(), start)
-        if used.get(metric, 0) + units > PLANS[plan][metric] or (
+        if (
+            not local_writing_with_own_key
+            and used.get(metric, 0) + units > PLANS[plan][metric]
+        ) or (
             plan == "trial"
             and (
                 (metric == "minutes" and used.get("photos"))

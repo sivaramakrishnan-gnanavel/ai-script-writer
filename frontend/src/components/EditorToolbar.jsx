@@ -23,7 +23,7 @@ import {
   Mic,
   Sparkles,
   RefreshCw,
-  MessageCircle,
+  MessageSquareText,
 } from "lucide-react";
 
 const groups = [
@@ -123,7 +123,7 @@ export function EditorToolbar({ onChat }) {
         [Mic, "dict", "Dictate"],
         [Sparkles, "aibtn", "AI"],
         [RefreshCw, "regen", ""],
-        [MessageCircle, "chtog", "Chat"],
+        [MessageSquareText, "chtog", "Draft assistant"],
       ].map(([Icon, id, label]) => (
         <button
           key={id}

@@ -1,6 +1,6 @@
-import { editTranscript } from "../studio/narrationTurns";
+import { editTranscript, narrationSummary } from "../studio/narrationTurns";
 import { useState, useEffect, useRef } from "react";
-import { ArrowRight, Mic, Pause, Sparkles } from "lucide-react";
+import { ArrowRight, Mic, Pause } from "lucide-react";
 import { Navigation, navigate } from "../components/Navigation";
 import { HINT, facts } from "../studio/model";
 import { toast } from "../studio/voice";
@@ -14,25 +14,44 @@ const SPEECH_LOCALES = {
   Français: "fr-FR",
   Español: "es-ES",
 };
+const RECAP_IDLE_MS = 30_000;
 
 export function Narration({ movie: m, save, preview = false }) {
   const raw = useRef(null),
     recognizer = useRef(null);
   const [recording, setRecording] = useState(false),
     [live, setLive] = useState(""),
-    [revision, refresh] = useState(0);
+    [speaking, setSpeaking] = useState(false),
+    [activity, refresh] = useState(0),
+    [summary, setSummary] = useState(null);
   const texts = m.turns.map((t) => t.text),
+    transcript = texts.join("\n"),
+    locale = SPEECH_LOCALES[m.language] || "en-US",
     f = facts(m);
   function update() {
     save();
     refresh((n) => n + 1);
   }
   useEffect(() => {
+    if (!transcript.trim()) {
+      setSummary(null);
+      return;
+    }
+    if (speaking) return;
+    const timer = setTimeout(() => {
+      setSummary(narrationSummary(transcript, locale));
+    }, RECAP_IDLE_MS);
+    return () => clearTimeout(timer);
+  }, [transcript, locale, speaking, activity]);
+  useEffect(() => {
     raw.current.textContent = texts.join("\n");
     return () => {
       if (recognizer.current) {
         recognizer.current.onend = null;
         recognizer.current.onresult = null;
+        recognizer.current.onspeechstart = null;
+        recognizer.current.onspeechend = null;
+        recognizer.current.onerror = null;
         recognizer.current.stop();
       }
     };
@@ -43,6 +62,7 @@ export function Narration({ movie: m, save, preview = false }) {
       recognizer.current.stop();
       recognizer.current = null;
       setRecording(false);
+      setSpeaking(false);
       setLive("");
       return;
     }
@@ -52,10 +72,20 @@ export function Narration({ movie: m, save, preview = false }) {
         "Speech input needs Chrome or Safari — you can type in the transcript instead",
       );
     const r = new Speech();
-    r.lang = SPEECH_LOCALES[m.language] || "en-US";
+    r.lang = locale;
     r.continuous = true;
     r.interimResults = true;
+    r.onspeechstart = () => {
+      if (recognizer.current === r) setSpeaking(true);
+    };
+    r.onspeechend = () => {
+      if (recognizer.current === r) {
+        setSpeaking(false);
+        refresh((n) => n + 1);
+      }
+    };
     r.onresult = (e) => {
+      if (recognizer.current !== r) return;
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const result = e.results[i];
@@ -69,18 +99,22 @@ export function Narration({ movie: m, save, preview = false }) {
       update();
     };
     r.onend = () => {
-      if (recognizer.current === r)
+      if (recognizer.current === r) {
+        setSpeaking(false);
         try {
           r.start();
         } catch {
           setRecording(false);
           recognizer.current = null;
         }
+      }
     };
     r.onerror = () => {
+      if (recognizer.current !== r) return;
       r.onend = null;
       recognizer.current = null;
       setRecording(false);
+      setSpeaking(false);
       setLive("");
     };
     try {
@@ -202,30 +236,15 @@ export function Narration({ movie: m, save, preview = false }) {
               <div className="eyebrow">✧ RESUME POINT</div>
               <h3>Where you left off</h3>
               <p>
-                {texts.slice(-2).join(" ") ||
-                  "Your next line will appear here after you begin narrating."}
+                {summary?.resume || "A short resume point appears after 30 seconds of inactivity."}
               </p>
-              <span className="soft-note">
-                Your last {Math.min(2, texts.length)} passage
-                {texts.length === 1 ? "" : "s"} · saved automatically
-              </span>
             </div>
             <div className="rail-card">
               <div className="eyebrow">✦ STORY CONTEXT</div>
               <h3>Quick recap</h3>
               <p>
-                {texts.slice(0, 3).join(" ") ||
-                  "Start narrating to create a recap of the opening."}
+                {summary?.recap || "A short recap appears after 30 seconds of inactivity."}
               </p>
-              <button
-                className="text-button"
-                onClick={() => {
-                  refresh(revision + 1);
-                  toast("Recap refreshed from the narration");
-                }}
-              >
-                Refresh recap →
-              </button>
             </div>
             <div className="rail-card">
               <div className="eyebrow">◈ NARRATION DETAILS</div>

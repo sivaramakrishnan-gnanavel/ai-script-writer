@@ -1,6 +1,5 @@
 import { toHTML } from "./model";
 import { requestAI } from "./api";
-import { toast } from "./voice";
 
 export function bindCompletion(paper, movie, format, save) {
   let menu,
@@ -18,6 +17,7 @@ export function bindCompletion(paper, movie, format, save) {
     generation++;
     menu?.remove();
     menu = null;
+    options = null;
   }
   function sameCaret() {
     const selection = document.getSelection();
@@ -81,8 +81,24 @@ export function bindCompletion(paper, movie, format, save) {
         )
       ).options;
     } catch (error) {
-      if (request === generation && !events.signal.aborted)
-        toast(error.message);
+      if (
+        request !== generation ||
+        events.signal.aborted ||
+        !paper.isConnected ||
+        !sameCaret()
+      )
+        return;
+      menu = document.createElement("aside");
+      menu.className = "writing-completion";
+      menu.innerHTML = `<div class="editor-request-error"><p role="alert"></p>
+        <button type="button" class="ghost retry-action" aria-label="Retry completion" title="Retry completion">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7"/></svg>
+        </button></div>`;
+      menu.querySelector("p").textContent = error.message;
+      menu.querySelector("button").onclick = show;
+      menu.onmousedown = (e) => e.preventDefault();
+      document.body.append(menu);
+      positionMenu();
       return;
     }
     if (
@@ -109,6 +125,9 @@ export function bindCompletion(paper, movie, format, save) {
     menu.onmousedown = (e) => e.preventDefault();
     document.body.append(menu);
     paint();
+    positionMenu();
+  }
+  function positionMenu() {
     const rect = anchor.getBoundingClientRect(),
       bounds = paper.getBoundingClientRect();
     const style = getComputedStyle(paper);
@@ -138,8 +157,10 @@ export function bindCompletion(paper, movie, format, save) {
       hide();
     } else if (e.altKey && e.key === "ArrowDown") {
       e.preventDefault();
-      cycle();
+      if (options) cycle();
+      else show();
     } else if (
+      options &&
       e.key === "Tab" &&
       !e.shiftKey &&
       !e.ctrlKey &&

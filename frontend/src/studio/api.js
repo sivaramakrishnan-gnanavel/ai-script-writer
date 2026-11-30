@@ -166,7 +166,10 @@ async function readWorkspace() {
   if (data.movies !== null) data.movies = normalizeMovies(data.movies);
   return data;
 }
-export async function initializeWorkspace(localMovies, prepareLocalMovies = (movies) => movies) {
+export async function initializeWorkspace(
+  localMovies,
+  prepareLocalMovies = (movies) => movies,
+) {
   const data = await readWorkspace();
   currentAccount = data.account;
   revision = data.revision;
@@ -206,9 +209,12 @@ export async function initializeWorkspace(localMovies, prepareLocalMovies = (mov
     );
     return movies;
   }
-  const movies = data.movies === null ? normalizeMovies(localMovies) : data.movies;
-  const prepared = data.account === "local" ? prepareLocalMovies(movies) : movies;
-  if (data.movies === null || prepared !== movies) await saveWorkspace(prepared);
+  const movies =
+    data.movies === null ? normalizeMovies(localMovies) : data.movies;
+  const prepared =
+    data.account === "local" ? prepareLocalMovies(movies) : movies;
+  if (data.movies === null || prepared !== movies)
+    await saveWorkspace(prepared);
   return prepared;
 }
 export function saveWorkspace(movies) {
@@ -295,6 +301,52 @@ export const requestAI = (action, text, context, extra = {}) =>
     project: location.hash.split("/")[1],
     ...extra,
   });
+
+export async function streamWritingChat(text, context, { signal, onEvent }) {
+  const response = await fetch(API_BASE + "/ai/chat/stream", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "chat",
+      text,
+      context,
+      project: location.hash.split("/")[1],
+    }),
+    signal,
+  });
+  if (!response.ok || !response.body) {
+    const data = await response.json().catch(() => null);
+    throw Object.assign(
+      Error(data?.detail || "Writing chat could not connect."),
+      { status: response.status },
+    );
+  }
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let pending = "";
+  let completed = false;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      pending += value;
+      const lines = pending.split("\n");
+      pending = lines.pop();
+      for (const line of lines) {
+        if (!line.trim()) continue;
+        const event = JSON.parse(line);
+        if (event.type === "error") {
+          throw Object.assign(Error(event.message), { status: event.status });
+        }
+        if (event.type === "done") completed = true;
+        else onEvent(event);
+      }
+    }
+    if (!completed) throw Error("The reply was interrupted. Please retry.");
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
 window.addEventListener("beforeunload", (event) => {
   if (pending !== null || running) {
     event.preventDefault();

@@ -1,4 +1,4 @@
-import { Fragment, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import {
   fmts,
@@ -44,7 +44,7 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
     refresh((n) => n + 1);
   }
   function selectPassage(e) {
-    if (e.target.closest("button,.cm")) return;
+    if (e.target.closest("button")) return;
     const s = getSelection(),
       quote = s.toString().trim();
     select(null);
@@ -79,10 +79,15 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
     commentsPanel.current?.scrollIntoView({ block: "nearest" });
   }
   function apply(c) {
-    const bl = blocksOf(docHtml(m, fmt));
-    if (!bl[c.i]) return;
+    const bl = blocksOf(docHtml(m, c.fmt));
+    if (!bl[c.i]?.textContent.includes(c.quote)) {
+      toast(
+        "This passage has changed. Select it again to suggest a replacement.",
+      );
+      return;
+    }
     replaceInBlock(bl[c.i], c.quote, c.sugg);
-    setBlocks(m, fmt, bl);
+    setBlocks(m, c.fmt, bl);
     c.status = "resolved";
     update();
   }
@@ -141,77 +146,26 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
                   for (const c of comments)
                     if (c.status === "open") markText(b, c.quote);
                   return (
-                    <Fragment key={i}>
-                      <div
-                        className={"rb " + (changed ? "changed" : "")}
-                        data-i={i}
-                      >
-                        <div
-                          dangerouslySetInnerHTML={{ __html: b.outerHTML }}
-                        />
-                        {changed && !m.sample && (
-                          <button
-                            className="revbtn"
-                            onClick={() => {
-                              const bl = blocksOf(docHtml(m, fmt));
-                              bl[i] = base[i];
-                              setBlocks(m, fmt, bl);
-                              update();
-                            }}
-                          >
-                            revert line
-                          </button>
-                        )}
-                      </div>
-                      {comments.map((c) => (
-                        <div
-                          key={c.id}
-                          className={"cm " + (c.status === "open" ? "" : "res")}
+                    <div
+                      key={i}
+                      className={"rb " + (changed ? "changed" : "")}
+                      data-i={i}
+                    >
+                      <div dangerouslySetInnerHTML={{ __html: b.outerHTML }} />
+                      {changed && !m.sample && (
+                        <button
+                          className="revbtn"
+                          onClick={() => {
+                            const bl = blocksOf(docHtml(m, fmt));
+                            bl[i] = base[i];
+                            setBlocks(m, fmt, bl);
+                            update();
+                          }}
                         >
-                          <div className="row small">
-                            <b>{m.sample ? "Sample reviewer" : "You"}</b>
-                            <span className="muted">{time(c.at)}</span>
-                            <span className="sp" />
-                            <span className="badge">{c.status}</span>
-                          </div>
-                          <div className="muted small">on “{c.quote}”</div>
-                          {c.text}
-                          <div className="sg">
-                            {c.sugg != null && (
-                              <>
-                                <del>− {c.quote}</del>
-                                <ins>+ {c.sugg}</ins>
-                              </>
-                            )}
-                          </div>
-                          {!m.sample && <div className="row">
-                            {c.sugg != null && c.status === "open" && (
-                              <button onClick={() => apply(c)}>
-                                Apply suggestion
-                              </button>
-                            )}
-                            <button
-                              onClick={() => {
-                                c.status =
-                                  c.status === "open" ? "resolved" : "open";
-                                update();
-                              }}
-                            >
-                              {c.status === "open" ? "Resolve" : "Reopen"}
-                            </button>
-                            <button
-                              className="ghost"
-                              onClick={() => {
-                                m.comments = all.filter((x) => x !== c);
-                                update();
-                              }}
-                            >
-                              Delete
-                            </button>
-                          </div>}
-                        </div>
-                      ))}
-                    </Fragment>
+                          revert line
+                        </button>
+                      )}
+                    </div>
                   );
                 })}
               </div>
@@ -221,7 +175,9 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
             <section className="panel side review-comments" ref={commentsPanel}>
               <div className="row">
                 <h4>All comments ({all.length})</h4>
-                <span className="small muted" role="status">{saving ? "Saving…" : ""}</span>
+                <span className="small muted" role="status">
+                  {saving ? "Saving…" : ""}
+                </span>
               </div>
               {all.length === 0 ? (
                 <p className="muted small">
@@ -230,29 +186,62 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
               ) : (
                 <ul className="clist">
                   {[...all].reverse().map((c) => (
-                    <li key={c.id}>
-                    <button
-                      type="button"
-                      className="comment-link"
-                      onClick={() => {
-                        select(null);
-                        setFmt(c.fmt);
-                        requestAnimationFrame(() =>
-                          draft.current
-                            ?.querySelector('.rb[data-i="' + c.i + '"]')
-                            ?.scrollIntoView({ block: "center" }),
-                        );
-                      }}
-                    >
-                      <small>
-                        {c.fmt} · {c.status}
-                      </small>
-                      <q>{c.quote}</q>
-                      {c.text && <span>{c.text}</span>}
+                    <li key={c.id} className="review-comment-card">
+                      <div className="row small">
+                        <span className="muted">
+                          {c.fmt} · {time(c.at)}
+                        </span>
+                        <span className="sp" />
+                        <span className="badge">{c.status}</span>
+                      </div>
+                      <button
+                        type="button"
+                        className="comment-link"
+                        title="Jump to passage"
+                        onClick={() => {
+                          select(null);
+                          setFmt(c.fmt);
+                          requestAnimationFrame(() =>
+                            draft.current
+                              ?.querySelector('.rb[data-i="' + c.i + '"]')
+                              ?.scrollIntoView({ block: "center" }),
+                          );
+                        }}
+                      >
+                        <q>{c.quote}</q>
+                      </button>
+                      {c.text && <p>{c.text}</p>}
                       {c.sugg != null && (
-                        <span>Suggested replacement: {c.sugg}</span>
+                        <details>
+                          <summary>Suggested replacement</summary>
+                          <p>{c.sugg || "Delete selected text"}</p>
+                        </details>
                       )}
-                    </button>
+                      {!m.sample && (
+                        <div className="review-comment-actions">
+                          {c.sugg != null && c.status === "open" && (
+                            <button onClick={() => apply(c)}>Apply</button>
+                          )}
+                          <button
+                            onClick={() => {
+                              c.status =
+                                c.status === "open" ? "resolved" : "open";
+                              update();
+                            }}
+                          >
+                            {c.status === "open" ? "Resolve" : "Reopen"}
+                          </button>
+                          <button
+                            className="ghost"
+                            onClick={() => {
+                              m.comments = all.filter((x) => x !== c);
+                              update();
+                            }}
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ul>
@@ -273,15 +262,17 @@ export function Review({ movie: m, fmt, setFmt, save, saving = false }) {
                 <div className="ver" key={i}>
                   <b>v{i + 1}</b>
                   <span className="muted small sp">{time(v.at)}</span>
-                  {!m.sample && <button
-                    className="small"
-                    onClick={() => {
-                      m.docs = { ...v.docs };
-                      update();
-                    }}
-                  >
-                    Revert all
-                  </button>}
+                  {!m.sample && (
+                    <button
+                      className="small"
+                      onClick={() => {
+                        m.docs = { ...v.docs };
+                        update();
+                      }}
+                    >
+                      Revert all
+                    </button>
+                  )}
                 </div>
               ))}
               {!m.versions.length && (

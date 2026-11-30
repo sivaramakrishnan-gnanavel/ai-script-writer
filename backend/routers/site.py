@@ -15,13 +15,10 @@ router = APIRouter()
 def health():
     with workspace_session() as db:
         db.execute(text("SELECT 1"))
-    provider = os.getenv("AI_PROVIDER", "google")
-    if provider == "google":
+    provider = os.getenv("AI_PROVIDER", "openai")
+    if provider in ("google", "openai"):
         configured = bool(gemini.api_key() or os.getenv("OPENAI_API_KEY", "").strip())
         missing = "Set GEMINI_API_KEY or OPENAI_API_KEY in backend/.env and restart the app."
-    elif provider == "openai":
-        configured = bool(os.getenv("OPENAI_API_KEY", "").strip())
-        missing = "OpenAI API key not added. Set OPENAI_API_KEY in backend/.env and restart the app."
     else:
         configured = bool(os.getenv("AI_MODEL") and os.getenv("AI_BASE_URL"))
         missing = "AI provider not configured. Set AI_MODEL and AI_BASE_URL in backend/.env."
