@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" fill="none">
+  <defs>
+    <linearGradient id="body" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#676bf6"/>
+      <stop offset="1" stop-color="#393fb7"/>
+    </linearGradient>
+    <linearGradient id="base" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#262c64"/>
+      <stop offset="1" stop-color="#141830"/>
+    </linearGradient>
+    <g id="key">
+      <ellipse rx="12" ry="7" fill="#e1b369"/>
+      <ellipse cy="-1" rx="9" ry="4.7" fill="#232755"/>
+      <path d="M-2-1h4" stroke="#fffefa" stroke-width="1.2"/>
+    </g>
+    <g id="key-row">
+      <use href="#key" x="124"/><use href="#key" x="156"/>
+      <use href="#key" x="188"/><use href="#key" x="220"/>
+      <use href="#key" x="252"/><use href="#key" x="284"/>
+      <use href="#key" x="316"/><use href="#key" x="348"/>
+      <use href="#key" x="380"/><use href="#key" x="412"/>
+    </g>
+  </defs>
+  <ellipse cx="270" cy="329" rx="183" ry="14" fill="#15172b" opacity=".28"/>
+  <rect x="147" y="38" width="246" height="113" rx="4" fill="#fffefa"/>
+  <path d="M172 67h136m-136 17h180m-180 17h105" stroke="#dfdef0" stroke-width="4" stroke-linecap="round"/>
+  <rect x="91" y="128" width="358" height="31" rx="15" fill="#171b3d"/>
+  <path d="M106 136h328" stroke="#596098" stroke-width="3" stroke-linecap="round"/>
+  <path d="M121 153h298a24 24 0 0 1 24 24v106H97V177a24 24 0 0 1 24-24Z" fill="url(#body)"/>
+  <path d="M104 216h332l26 68H78l26-68Z" fill="#4c51d7"/>
+  <path d="M121 172h298" stroke="#898dff" stroke-width="4" stroke-linecap="round"/>
+  <ellipse cx="150" cy="165" rx="33" ry="10" fill="#e1b369"/>
+  <ellipse cx="390" cy="165" rx="33" ry="10" fill="#e1b369"/>
+  <path d="M221 167h98l-10 14h-78z" fill="#e1b369"/>
+  <use href="#key-row" y="224"/><use href="#key-row" y="241"/><use href="#key-row" y="258"/>
+  <rect x="180" y="269" width="180" height="10" rx="4" fill="#e1b369"/>
+  <path d="M78 285h384v16a23 23 0 0 1-23 23H101a23 23 0 0 1-23-23z" fill="url(#base)"/>
+  <path d="M88 286h364" stroke="#e1b369" stroke-width="5" stroke-linecap="round"/>
+</svg>
